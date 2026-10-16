@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="LogistixBackgroundBrush" Color="#EEEEEE"/>
+  <SolidColorBrush x:Key="LogistixCardBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="LogistixCardElevatedBrush" Color="#F5F5F5"/>
+  <SolidColorBrush x:Key="LogistixBorderBrush" Color="#D1D5DB"/>
+  <SolidColorBrush x:Key="LogistixTextPrimaryBrush" Color="#111827"/>
+  <SolidColorBrush x:Key="LogistixTextSecondaryBrush" Color="#6B7280"/>
+  <SolidColorBrush x:Key="LogistixAccentBrush" Color="#2563EB"/>
+  <SolidColorBrush x:Key="LogistixAccentMutedBrush" Color="#DBEAFE"/>
+  <SolidColorBrush x:Key="LogistixSuccessBrush" Color="#16A34A"/>
+  <SolidColorBrush x:Key="LogistixSuccessMutedBrush" Color="#DCFCE7"/>
+  <SolidColorBrush x:Key="LogistixTagBrush" Color="#1D4ED8"/>
+  <SolidColorBrush x:Key="LogistixWarningBrush" Color="#B45309"/>
+  <SolidColorBrush x:Key="LogistixWarningMutedBrush" Color="#FEF3C7"/>
+</ResourceDictionary>

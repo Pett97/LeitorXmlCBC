@@ -1,0 +1,472 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        x:Class="LeitorXmlCBC.MainWindow"
+        Icon="/Assets/app-icon.ico"
+        Title="Leitor XML CBC"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="560"
+        Background="{StaticResource LogistixBackgroundBrush}">
+  <Grid RowDefinitions="Auto,*" Margin="16">
+    <!-- Top bar -->
+    <Border Grid.Row="0"
+            Background="{StaticResource LogistixCardBrush}"
+            BorderBrush="{StaticResource LogistixBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12"
+            Margin="0,0,0,12">
+      <Grid RowDefinitions="Auto,Auto">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+        <TextBox Grid.Column="0"
+                 PlaceholderText="Buscar notas, produtos, lotes ou códigos UC…"
+                 Text="{Binding TermoBusca}"
+                 Background="{StaticResource LogistixCardElevatedBrush}"
+                 Foreground="{StaticResource LogistixTextPrimaryBrush}"
+                 BorderBrush="{StaticResource LogistixBorderBrush}"
+                 CornerRadius="6"
+                 Padding="10,8"
+                 Margin="0,0,12,0"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="Adicionar XML…"
+                  Click="OnAdicionarClick"
+                  Background="{StaticResource LogistixAccentBrush}"
+                  Foreground="White"
+                  Padding="14,8"
+                  CornerRadius="6"/>
+          <Button Content="Limpar"
+                  Click="OnLimparClick"
+                  Background="Transparent"
+                  Foreground="{StaticResource LogistixTextPrimaryBrush}"
+                  BorderBrush="{StaticResource LogistixBorderBrush}"
+                  BorderThickness="1"
+                  Padding="14,8"
+                  CornerRadius="6"/>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Row="1"
+              Margin="0,10,0,0"
+              Padding="10,8"
+              CornerRadius="6"
+              BorderThickness="1"
+              IsVisible="{Binding TemArquivosIgnorados}"
+              Background="{StaticResource LogistixWarningMutedBrush}"
+              BorderBrush="{StaticResource LogistixWarningBrush}">
+        <TextBlock Text="{Binding MensagemStatus}"
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource LogistixWarningBrush}"
+                   FontSize="12"/>
+      </Border>
+      <Border Grid.Row="1"
+              Margin="0,10,0,0"
+              Padding="4,2"
+              IsVisible="{Binding !TemArquivosIgnorados}">
+        <TextBlock Text="{Binding MensagemStatus}"
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                   FontSize="12"/>
+      </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="280,*" ColumnSpacing="12">
+      <!-- Invoice list -->
+      <Border Grid.Column="0"
+              Background="{StaticResource LogistixCardBrush}"
+              BorderBrush="{StaticResource LogistixBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="8">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Grid.Row="0"
+                     Text="Notas fiscais"
+                     FontWeight="Bold"
+                     FontSize="14"
+                     Foreground="{StaticResource LogistixTextPrimaryBrush}"
+                     Margin="8,4,8,10"/>
+          <ListBox Grid.Row="1"
+                   ItemsSource="{Binding NotasVisiveis}"
+                   SelectedItem="{Binding NotaSelecionada}"
+                   Background="Transparent"
+                   BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Background="{StaticResource LogistixCardElevatedBrush}"
+                        BorderBrush="{StaticResource LogistixBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10"
+                        Margin="0,0,0,8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding ListaRotulo}"
+                               FontWeight="Bold"
+                               FontSize="15"
+                               Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding EmissaoDisplay}"
+                               FontSize="11"
+                               Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="{Binding CompradorNome}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="{Binding NomeArquivo}"
+                               FontSize="10"
+                               Opacity="0.6"
+                               Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Border Grid.Row="2"
+                  Margin="4,8,4,4"
+                  Padding="8"
+                  CornerRadius="6"
+                  BorderThickness="1"
+                  BorderBrush="{StaticResource LogistixBorderBrush}"
+                  Background="{StaticResource LogistixCardElevatedBrush}"
+                  IsVisible="{Binding TemArquivosIgnorados}"
+                  MaxHeight="160">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Arquivos não importados"
+                           FontWeight="Bold"
+                           FontSize="12"
+                           Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                <ItemsControl ItemsSource="{Binding ArquivosIgnorados}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Spacing="2" Margin="0,0,0,8">
+                        <TextBlock FontWeight="Bold" FontSize="11" Foreground="{StaticResource LogistixTextPrimaryBrush}">
+                          <Run Text="{Binding NomeArquivo}"/><Run Text=" · "/><Run Text="{Binding TipoDetectado}"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Mensagem}"
+                                   TextWrapping="Wrap"
+                                   FontSize="10"
+                                   Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- Detail -->
+      <Grid Grid.Column="1">
+        <Border Background="{StaticResource LogistixCardBrush}"
+                BorderBrush="{StaticResource LogistixBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="20"
+                IsVisible="{Binding TemNotaSelecionada}">
+          <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <TextBlock Grid.Row="0"
+                       Text="{Binding Breadcrumb}"
+                       Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                       FontSize="12"
+                       Margin="0,0,0,8"/>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding TituloNota}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource LogistixTextPrimaryBrush}"
+                           VerticalAlignment="Center"/>
+                <Border Background="{StaticResource LogistixSuccessMutedBrush}"
+                        BorderBrush="{StaticResource LogistixSuccessBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="10,4"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding BadgeStatus}"
+                             Foreground="{StaticResource LogistixSuccessBrush}"
+                             FontSize="11"
+                             FontWeight="Bold"/>
+                </Border>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Content="Baixar XML"
+                      Click="OnBaixarXmlClick"
+                      Background="Transparent"
+                      Foreground="{StaticResource LogistixAccentBrush}"
+                      BorderBrush="{StaticResource LogistixAccentBrush}"
+                      BorderThickness="1"
+                      Padding="14,8"
+                      CornerRadius="6"/>
+            </Grid>
+
+            <TextBlock Grid.Row="2"
+                       Text="{Binding ResumoMetadados}"
+                       TextWrapping="Wrap"
+                       Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                       FontSize="12"
+                       Margin="0,0,0,16"/>
+
+            <TabControl Grid.Row="3"
+                        SelectedIndex="{Binding AbaSelecionada}"
+                        VerticalAlignment="Stretch"
+                        HorizontalAlignment="Stretch">
+              <TabItem Header="Itens">
+                <Grid RowDefinitions="Auto,*"
+                      Margin="0,12,0,0"
+                      VerticalAlignment="Stretch">
+                  <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock Text="Itens da nota"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="Detalhes de produtos, lotes e rastreabilidade (UD/UC)"
+                               FontSize="12"
+                               Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                  </StackPanel>
+
+                  <ScrollViewer Grid.Row="1"
+                                VerticalScrollBarVisibility="Auto"
+                                HorizontalScrollBarVisibility="Auto"
+                                VerticalAlignment="Stretch">
+                    <StackPanel>
+                      <!-- Header row -->
+                      <Grid ColumnDefinitions="2*,100,220,180,90,36"
+                            Margin="0,0,0,8"
+                            Opacity="0.85">
+                        <TextBlock Grid.Column="0" Text="Descrição" FontWeight="Bold" Foreground="{StaticResource LogistixTextSecondaryBrush}" FontSize="11"/>
+                        <TextBlock Grid.Column="1" Text="Lote" FontWeight="Bold" Foreground="{StaticResource LogistixTextSecondaryBrush}" FontSize="11"/>
+                        <TextBlock Grid.Column="2" Text="UD · código master" FontWeight="Bold" Foreground="{StaticResource LogistixTextSecondaryBrush}" FontSize="11"/>
+                        <TextBlock Grid.Column="3" Text="Unidades (UC)" FontWeight="Bold" Foreground="{StaticResource LogistixTextSecondaryBrush}" FontSize="11"/>
+                        <TextBlock Grid.Column="4" Text="Quantidade" FontWeight="Bold" Foreground="{StaticResource LogistixTextSecondaryBrush}" FontSize="11"/>
+                      </Grid>
+
+                      <ItemsControl ItemsSource="{Binding GruposItens}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Border BorderBrush="{StaticResource LogistixBorderBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="0,12">
+                              <Grid ColumnDefinitions="2*,100,220,180,90,36">
+                                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                                  <TextBlock Text="{Binding Descricao}"
+                                             TextWrapping="Wrap"
+                                             Foreground="{StaticResource LogistixTextPrimaryBrush}"
+                                             FontWeight="Bold"/>
+                                  <TextBlock FontSize="11" Foreground="{StaticResource LogistixTextSecondaryBrush}">
+                                    <Run Text="Cód. "/><Run Text="{Binding CodigoItem}"/><Run Text=" · Linha "/><Run Text="{Binding Linha}"/>
+                                  </TextBlock>
+                                  <Border Background="{StaticResource LogistixAccentMutedBrush}"
+                                          CornerRadius="4"
+                                          Padding="6,2"
+                                          HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Categoria}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource LogistixAccentBrush}"/>
+                                  </Border>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Lote}"
+                                           VerticalAlignment="Top"
+                                           Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+
+                                <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Top">
+                                  <TextBlock Text="{Binding Ud}"
+                                             FontFamily="Consolas,Courier New,monospace"
+                                             FontSize="11"
+                                             Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                                  <TextBlock Text="{Binding CodigoMaster}"
+                                             TextWrapping="Wrap"
+                                             FontFamily="Consolas,Courier New,monospace"
+                                             FontSize="10"
+                                             FontWeight="Bold"
+                                             Foreground="{StaticResource LogistixAccentBrush}"/>
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Border Background="{StaticResource LogistixSuccessMutedBrush}"
+                                            CornerRadius="4"
+                                            Padding="6,2">
+                                      <TextBlock Text="Válido"
+                                                 FontSize="10"
+                                                 Foreground="{StaticResource LogistixSuccessBrush}"/>
+                                    </Border>
+                                    <Button Content="Copiar UD"
+                                            Tag="{Binding Ud}"
+                                            Click="OnCopiarUdClick"
+                                            Padding="6,2"
+                                            FontSize="10"
+                                            Background="Transparent"
+                                            Foreground="{StaticResource LogistixAccentBrush}"
+                                            BorderThickness="0"/>
+                                    <Button Content="Copiar master"
+                                            Tag="{Binding CodigoMaster}"
+                                            Click="OnCopiarCodigoMasterClick"
+                                            Padding="6,2"
+                                            FontSize="10"
+                                            Background="Transparent"
+                                            Foreground="{StaticResource LogistixAccentBrush}"
+                                            BorderThickness="0"/>
+                                  </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Top">
+                                  <ScrollViewer MaxHeight="160"
+                                                VerticalScrollBarVisibility="Auto"
+                                                HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Spacing="2">
+                                      <ItemsControl ItemsSource="{Binding UcsExibidas}">
+                                        <ItemsControl.ItemTemplate>
+                                          <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                              <TextBlock Text="✓"
+                                                         Foreground="{StaticResource LogistixSuccessBrush}"
+                                                         FontSize="11"/>
+                                              <Button Content="{Binding}"
+                                                      Tag="{Binding}"
+                                                      Click="OnCopiarUcClick"
+                                                      ToolTip.Tip="Clique para copiar"
+                                                      Cursor="Hand"
+                                                      FontFamily="Consolas,Courier New,monospace"
+                                                      FontSize="11"
+                                                      Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                                                      Background="Transparent"
+                                                      BorderThickness="0"
+                                                      Padding="0"/>
+                                            </StackPanel>
+                                          </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                      </ItemsControl>
+                                    </StackPanel>
+                                  </ScrollViewer>
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Content="{Binding TextoExpandir}"
+                                            IsVisible="{Binding TemMaisUcs}"
+                                            Click="OnExpandirGrupoClick"
+                                            Tag="{Binding}"
+                                            Background="Transparent"
+                                            Foreground="{StaticResource LogistixAccentBrush}"
+                                            BorderThickness="0"
+                                            Padding="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="11"/>
+                                    <Button Content="Copiar UCs"
+                                            Tag="{Binding}"
+                                            Click="OnCopiarUcsClick"
+                                            Padding="6,2"
+                                            FontSize="10"
+                                            Background="Transparent"
+                                            Foreground="{StaticResource LogistixAccentBrush}"
+                                            BorderThickness="0"/>
+                                  </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" VerticalAlignment="Top">
+                                  <TextBlock Text="{Binding QuantidadeDisplay}"
+                                             FontSize="16"
+                                             FontWeight="Bold"
+                                             Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                                  <TextBlock Text="{Binding CaixasDisplay}"
+                                             FontSize="11"
+                                             Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="5"
+                                        Content="{Binding ChevronSymbol}"
+                                        Tag="{Binding}"
+                                        Click="OnExpandirGrupoClick"
+                                        IsVisible="{Binding MostrarExpandir}"
+                                        Background="Transparent"
+                                        Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                                        BorderThickness="0"
+                                        VerticalAlignment="Top"/>
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </TabItem>
+
+              <TabItem Header="Informações adicionais">
+                <Grid RowDefinitions="*" Margin="0,12,0,0">
+                <ScrollViewer Grid.Row="0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Spacing="12" MaxWidth="720">
+                    <TextBlock Text="Comprador" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding CabecalhoComprador}" TextWrapping="Wrap" Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="Emitente" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding CabecalhoEmitente}" TextWrapping="Wrap" Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="Chave NF" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding CabecalhoChave}" TextWrapping="Wrap" FontFamily="Consolas,Courier New,monospace" FontSize="11" Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="Emissão / Guia" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Foreground="{StaticResource LogistixTextSecondaryBrush}">
+                      <Run Text="{Binding CabecalhoEmissao}"/><Run Text=" · Guia "/><Run Text="{Binding CabecalhoGuia}"/>
+                    </TextBlock>
+                    <TextBlock Text="Arquivo" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding CabecalhoArquivo}" Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                    <TextBlock Text="Valor total (soma UC)" FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}"/>
+                    <TextBlock Foreground="{StaticResource LogistixTextSecondaryBrush}">
+                      <Run Text="R$ "/><Run Text="{Binding TotalValor}"/>
+                    </TextBlock>
+                  </StackPanel>
+                </ScrollViewer>
+                </Grid>
+              </TabItem>
+            </TabControl>
+          </Grid>
+        </Border>
+
+        <ScrollViewer VerticalAlignment="Center"
+                      HorizontalAlignment="Center"
+                      MaxWidth="520"
+                      MaxHeight="400"
+                      IsVisible="{Binding !TemNotaSelecionada}">
+          <StackPanel Spacing="12" Margin="24">
+            <TextBlock Text="Nenhuma nota selecionada"
+                       FontSize="18"
+                       Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="Adicione arquivos XML de faturamento CBC ou selecione uma nota na lista."
+                       Foreground="{StaticResource LogistixTextSecondaryBrush}"
+                       Opacity="0.7"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+            <Border Padding="12"
+                    CornerRadius="8"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource LogistixWarningBrush}"
+                    Background="{StaticResource LogistixWarningMutedBrush}"
+                    IsVisible="{Binding TemArquivosIgnorados}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Arquivos não importados"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource LogistixWarningBrush}"/>
+                <ItemsControl ItemsSource="{Binding ArquivosIgnorados}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Spacing="4" Margin="0,0,0,10">
+                        <TextBlock FontWeight="Bold" Foreground="{StaticResource LogistixTextPrimaryBrush}">
+                          <Run Text="{Binding NomeArquivo}"/><Run Text=" · "/><Run Text="{Binding TipoDetectado}"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Mensagem}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Foreground="{StaticResource LogistixTextSecondaryBrush}"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
